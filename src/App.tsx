@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { BarChart3, CalendarCheck, Droplet, Home, User } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { TimerProvider } from './features/timer/TimerContext'
 import { usePushSync } from './hooks/usePushSync'
 import { useTheme } from './hooks/useTheme'
@@ -26,9 +26,22 @@ function Shell() {
   useTheme(data.settings.theme)
   usePushSync(data)
   const [tab, setTab] = useState<Tab>('home')
+  const scroller = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    window.scrollTo(0, 0) // newer browsers return a Promise here; must not be returned as cleanup
+    scroller.current?.scrollTo(0, 0)
   }, [tab])
+
+  // iOS scrolls the whole window to show a focused input / time picker and often doesn't scroll back,
+  // leaving the menu shifted up. The window itself never needs to scroll here, so snap it back.
+  useEffect(() => {
+    const reset = () => setTimeout(() => window.scrollY && window.scrollTo(0, 0), 50)
+    document.addEventListener('focusout', reset)
+    window.visualViewport?.addEventListener('resize', reset)
+    return () => {
+      document.removeEventListener('focusout', reset)
+      window.visualViewport?.removeEventListener('resize', reset)
+    }
+  }, [])
 
   const page = {
     home: <HomePage go={setTab} />,
@@ -39,14 +52,20 @@ function Shell() {
   }[tab]
 
   return (
-    <div className="mx-auto min-h-dvh max-w-lg px-4 pb-[calc(88px+env(safe-area-inset-bottom))] pt-[max(12px,env(safe-area-inset-top))]">
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.main key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
-          {page}
-        </motion.main>
-      </AnimatePresence>
+    // fixed full-screen column: status-bar spacer, own scroll area, menu as the last row (not position:fixed)
+    <div className="fixed inset-0 flex flex-col bg-bg">
+      <div className="h-[env(safe-area-inset-top)] shrink-0" />
+      <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        <div className="mx-auto max-w-lg px-4 pb-6 pt-3">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.main key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
+              {page}
+            </motion.main>
+          </AnimatePresence>
+        </div>
+      </div>
 
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl">
+      <nav className="z-30 shrink-0 border-t border-line bg-card/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl">
         <div className="mx-auto flex max-w-lg">
           {TABS.map(({ id, label, icon: Icon }) => (
             <button
