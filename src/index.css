@@ -1,0 +1,58 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-bg: #f5f6f8;
+  --color-card: #ffffff;
+  --color-ink: #171717;
+  --color-sub: #8e8e93;
+  --color-accent: #1685f8;
+  --color-ok: #34c759;
+  --color-violet: #af52de;
+  --color-line: #e5e5ea;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+}
+
+.dark {
+  --color-bg: #000000;
+  --color-card: #1c1c1e;
+  --color-ink: #f5f5f7;
+  --color-sub: #8e8e93;
+  --color-accent: #0a84ff;
+  --color-ok: #30d158;
+  --color-violet: #bf5af2;
+  --color-line: #38383a;
+  color-scheme: dark;
+}
+
+html,
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior-y: none;
+}
+
+button {
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* iOS zooms into inputs under 16px */
+input,
+select {
+  font-size: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
