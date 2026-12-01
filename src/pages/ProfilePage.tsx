@@ -2,6 +2,7 @@ import { Download, Plus, RotateCcw, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Button, Card, Field, inputCls, PageHeader, SectionTitle, Segmented, Sheet, Toggle } from '../components/ui'
 import { exportData } from '../services/export'
+import { disablePush, enablePush, isStandalone, pushSupported, testPush } from '../services/push'
 import { useApp } from '../store/AppStore'
 import { CATEGORIES } from '../store/defaults'
 import type { Habit, HabitCategory, Theme } from '../types'
@@ -88,6 +89,52 @@ function HabitSettingsRow({ h }: { h: Habit }) {
   )
 }
 
+function NotificationsCard() {
+  const { data, updateSettings } = useApp()
+  const [busy, setBusy] = useState(false)
+  const on = data.settings.notificationsEnabled
+  const run = (fn: () => Promise<unknown>) => {
+    setBusy(true)
+    fn()
+      .catch((e: Error) => alert(e.message))
+      .finally(() => setBusy(false))
+  }
+
+  if (!pushSupported() || !isStandalone())
+    return (
+      <Card>
+        <p className="text-sm text-sub">
+          Уведомления работают только в приложении, установленном на экран «Домой» (iOS 16.4 и новее). Откройте FaceRoutine с иконки и включите их здесь.
+        </p>
+      </Card>
+    )
+
+  return (
+    <Card className="py-1">
+      <Field label="Напоминания о процедурах">
+        <Toggle
+          label="Напоминания о процедурах"
+          checked={on}
+          onChange={(v) =>
+            !busy &&
+            run(async () => {
+              if (v) await enablePush(data)
+              else await disablePush()
+              updateSettings({ notificationsEnabled: v })
+            })
+          }
+        />
+      </Field>
+      <p className="py-2 text-sm text-sub">Придут во время, указанное в расписании. Если процедура уже отмечена — напоминания не будет.</p>
+      {on && (
+        <button disabled={busy} onClick={() => run(testPush)} className="min-h-11 w-full text-left text-accent disabled:opacity-50">
+          Отправить тестовое уведомление
+        </button>
+      )}
+    </Card>
+  )
+}
+
 export function ProfilePage() {
   const { data, updateSettings, resetStats } = useApp()
   const st = data.settings
@@ -143,6 +190,9 @@ export function ProfilePage() {
       <Button variant="soft" className="w-full" onClick={() => setAddOpen(true)}>
         <Plus size={18} /> Добавить процедуру
       </Button>
+
+      <SectionTitle>Уведомления</SectionTitle>
+      <NotificationsCard />
 
       <SectionTitle>Оформление</SectionTitle>
       <Segmented<Theme>

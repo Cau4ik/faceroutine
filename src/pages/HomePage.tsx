@@ -1,4 +1,4 @@
-import { ChevronRight, Droplet, Moon, Sparkles } from 'lucide-react'
+import { ChevronRight, Droplet, Moon, Sparkles, Sunrise } from 'lucide-react'
 import { useState } from 'react'
 import { HabitRow } from '../components/HabitRow'
 import { Ring } from '../components/Ring'
@@ -31,7 +31,7 @@ function Bar({ label, value, color }: { label: string; value: number; color: str
 }
 
 export function HomePage({ go }: { go: (t: Tab) => void }) {
-  const { data, today, addWater } = useApp()
+  const { data, today, addWater, logSleep, updateSettings } = useApp()
   const { timer } = useTimer()
   const [sleepOpen, setSleepOpen] = useState(false)
   const s = dayStats(data, today)
@@ -40,6 +40,11 @@ export function HomePage({ go }: { go: (t: Tab) => void }) {
   const pending = habits.filter((h) => !isDone(h.id))
   const now = nowHHMM()
   const next = pending.find((h) => sinceWake(h.scheduledTime, data.settings.wakeTime) >= sinceWake(now, data.settings.wakeTime)) ?? pending[0]
+  const wakeUp = () => {
+    // settings first: updateSettings replaces state, logSleep then applies on top of it
+    updateSettings({ wakeTime: now })
+    logSleep(data.settings.bedtime, now)
+  }
   const date = new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' })
 
   return (
@@ -48,6 +53,16 @@ export function HomePage({ go }: { go: (t: Tab) => void }) {
         <div className="text-[13px] font-semibold uppercase tracking-wide text-sub">{date}</div>
         <h1 className="text-[32px] font-bold leading-tight tracking-tight">{greeting()}</h1>
       </header>
+
+      {s.sleep == null && (
+        <Card onClick={wakeUp} className="flex items-center gap-3 bg-gradient-to-r from-orange-400 to-amber-300 text-white">
+          <Sunrise size={28} />
+          <div className="min-w-0 flex-1">
+            <div className="text-lg font-semibold">Я проснулся</div>
+            <div className="text-sm opacity-90">Запишет сон и сдвинет утро на {now}</div>
+          </div>
+        </Card>
+      )}
 
       <Card className="flex items-center gap-5">
         <Ring value={s.score / 100} size={112} stroke={12}>

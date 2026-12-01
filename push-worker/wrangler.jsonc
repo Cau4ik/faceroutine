@@ -1,0 +1,11 @@
+{
+  "name": "faceroutine-push",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "triggers": { "crons": ["* * * * *"] },
+  "vars": {
+    "ALLOWED_ORIGIN": "https://cau4ik.github.io",
+    "VAPID_PUBLIC": "BLPoMzhOMLlOw0RcEDVmTwnRZ5arYqNkIGM8nkNQNfsNG5ybkRC-_N9UpSKiz2PS1Eec9vvCsmKzKVhvlCCspcA"
+  },
+  "kv_namespaces": [{ "binding": "KV", "id": "d2440beb7008427ba0845cc38639c9c4" }]
+}

@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { BarChart3, CalendarCheck, Droplet, Home, User } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { TimerProvider } from './features/timer/TimerContext'
+import { usePushSync } from './hooks/usePushSync'
 import { useTheme } from './hooks/useTheme'
 import { HomePage } from './pages/HomePage'
 import { ProfilePage } from './pages/ProfilePage'
@@ -23,6 +24,7 @@ const TABS = [
 function Shell() {
   const { data } = useApp()
   useTheme(data.settings.theme)
+  usePushSync(data)
   const [tab, setTab] = useState<Tab>('home')
   useEffect(() => {
     window.scrollTo(0, 0) // newer browsers return a Promise here; must not be returned as cleanup

@@ -26,6 +26,7 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
         globIgnores: ['apple-splash-*'], // iOS fetches splash images itself on install
+        importScripts: ['push-sw.js'], // push + notification click handlers
       },
     }),
   ],
