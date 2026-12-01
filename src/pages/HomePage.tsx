@@ -40,6 +40,9 @@ export function HomePage({ go }: { go: (t: Tab) => void }) {
   const pending = habits.filter((h) => !isDone(h.id))
   const now = nowHHMM()
   const next = pending.find((h) => sinceWake(h.scheduledTime, data.settings.wakeTime) >= sinceWake(now, data.settings.wakeTime)) ?? pending[0]
+  // only offer the button within 4 h of the usual wake-up, so a tap at night can't move the morning to 02:00
+  const fromWake = sinceWake(now, data.settings.wakeTime)
+  const nearWake = Math.min(fromWake, 1440 - fromWake) <= 240
   const wakeUp = () => {
     // settings first: updateSettings replaces state, logSleep then applies on top of it
     updateSettings({ wakeTime: now })
@@ -54,7 +57,7 @@ export function HomePage({ go }: { go: (t: Tab) => void }) {
         <h1 className="text-[32px] font-bold leading-tight tracking-tight">{greeting()}</h1>
       </header>
 
-      {s.sleep == null && (
+      {s.sleep == null && nearWake && (
         <Card onClick={wakeUp} className="flex items-center gap-3 bg-gradient-to-r from-orange-400 to-amber-300 text-white">
           <Sunrise size={28} />
           <div className="min-w-0 flex-1">

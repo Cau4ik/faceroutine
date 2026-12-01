@@ -53,7 +53,7 @@ function Shell() {
 
   return (
     // fixed full-screen column: status-bar spacer, own scroll area, menu as the last row (not position:fixed)
-    <div className="fixed inset-0 flex flex-col bg-bg">
+    <div className="fixed inset-x-0 top-0 flex h-[var(--app-h,100dvh)] flex-col bg-bg">
       <div className="h-[env(safe-area-inset-top)] shrink-0" />
       <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <div className="mx-auto max-w-lg px-4 pb-6 pt-3">
