@@ -215,6 +215,11 @@ export function ProfilePage() {
         </Button>
       </div>
       <p className="pb-2 pt-4 text-center text-xs text-sub">FaceRoutine 1.0 · данные хранятся только на этом устройстве</p>
+      {/* temporary: viewport numbers to diagnose the iOS home-screen strip under the menu */}
+      <p className="pb-2 text-center text-[11px] text-sub tabular-nums">
+        {innerWidth}×{innerHeight} · экран {screen.width}×{screen.height} · ↑{getComputedStyle(document.documentElement).getPropertyValue('--sat')} ↓
+        {getComputedStyle(document.documentElement).getPropertyValue('--sab')}
+      </p>
 
       <AddHabitSheet open={addOpen} onClose={() => setAddOpen(false)} />
     </div>
