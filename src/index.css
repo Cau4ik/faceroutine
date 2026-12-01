@@ -26,13 +26,7 @@
   color-scheme: dark;
 }
 
-:root {
-  --sat: env(safe-area-inset-top);
-  --sab: env(safe-area-inset-bottom);
-}
-
-/* the app root covers the page with --color-bg; anything iOS shows outside it
-   (strip under the menu in home-screen mode) gets the menu's color instead of black */
+/* the app root covers the page with --color-bg; anything iOS shows outside it gets the menu's color */
 html,
 body {
   background: var(--color-card);
