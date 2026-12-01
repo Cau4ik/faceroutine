@@ -65,7 +65,7 @@ function Shell() {
         </div>
       </div>
 
-      <nav className="z-30 shrink-0 border-t border-line bg-card pb-[env(safe-area-inset-bottom)]">
+      <nav className="z-30 shrink-0 border-t border-line bg-card pb-[var(--nav-pb,env(safe-area-inset-bottom))]">
         <div className="mx-auto flex max-w-lg">
           {TABS.map(({ id, label, icon: Icon }) => (
             <button
