@@ -1,5 +1,11 @@
 import assert from 'node:assert/strict'
-import { addDays, dayKey, fmtDuration, lastDays, sleepMinutes } from './date.ts'
+import { addDays, dayKey, fmtDuration, lastDays, shiftTime, sinceWake, sleepMinutes } from './date.ts'
+
+assert.equal(shiftTime('07:10', 200), '10:30')
+assert.equal(shiftTime('23:00', 180), '02:00') // wraps forward
+assert.equal(shiftTime('00:30', -60), '23:30') // wraps back
+assert.ok(sinceWake('00:30', '10:30') > sinceWake('21:00', '10:30')) // after-midnight task is later in the day
+assert.equal(sinceWake('10:30', '10:30'), 0)
 
 assert.equal(sleepMinutes('23:30', '07:15'), 465) // across midnight
 assert.equal(sleepMinutes('01:00', '09:00'), 480) // after midnight

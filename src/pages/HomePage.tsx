@@ -8,7 +8,7 @@ import { TimerCard } from '../features/timer/TimerCard'
 import { useTimer } from '../features/timer/TimerContext'
 import { useApp } from '../store/AppStore'
 import type { Tab } from '../App'
-import { fmtDuration, nowHHMM } from '../utils/date'
+import { fmtDuration, nowHHMM, sinceWake } from '../utils/date'
 import { dayStats } from '../utils/stats'
 
 const greeting = () => {
@@ -35,11 +35,11 @@ export function HomePage({ go }: { go: (t: Tab) => void }) {
   const { timer } = useTimer()
   const [sleepOpen, setSleepOpen] = useState(false)
   const s = dayStats(data, today)
-  const habits = data.habits.filter((h) => h.enabled).sort((a, b) => a.scheduledTime.localeCompare(b.scheduledTime))
+  const habits = data.habits.filter((h) => h.enabled).sort((a, b) => sinceWake(a.scheduledTime, data.settings.wakeTime) - sinceWake(b.scheduledTime, data.settings.wakeTime))
   const isDone = (id: string) => data.completions.some((c) => c.habitId === id && c.date === today)
   const pending = habits.filter((h) => !isDone(h.id))
   const now = nowHHMM()
-  const next = pending.find((h) => h.scheduledTime >= now) ?? pending[0]
+  const next = pending.find((h) => sinceWake(h.scheduledTime, data.settings.wakeTime) >= sinceWake(now, data.settings.wakeTime)) ?? pending[0]
   const date = new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' })
 
   return (

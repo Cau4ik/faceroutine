@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { db, type StoreName } from '../database/db'
 import { useToday } from '../hooks/useToday'
 import type { AppData, Habit, HabitCompletion, SleepEntry, UserSettings, WaterEntry } from '../types'
-import { dayKey, sleepMinutes } from '../utils/date'
+import { dayKey, shiftTime, sleepMinutes, toMinutes } from '../utils/date'
 import { DEFAULT_HABITS, DEFAULT_SETTINGS } from './defaults'
 
 const uid = () => crypto.randomUUID()
@@ -71,8 +71,16 @@ function useAppState() {
     updateSettings: (patch: Partial<UserSettings>) => {
       if (!data) return
       const settings = { ...data.settings, ...patch }
-      setData({ ...data, settings })
+      // routine follows the sleep schedule: wake shifts morning/day, bedtime shifts evening/sleep
+      const wakeDelta = toMinutes(settings.wakeTime) - toMinutes(data.settings.wakeTime)
+      const bedDelta = toMinutes(settings.bedtime) - toMinutes(data.settings.bedtime)
+      const habits = data.habits.map((h) => {
+        const delta = h.category === 'morning' || h.category === 'day' ? wakeDelta : bedDelta
+        return delta ? { ...h, scheduledTime: shiftTime(h.scheduledTime, delta) } : h
+      })
+      setData({ ...data, settings, habits })
       save(db.put('settings', settings))
+      habits.forEach((h, i) => h !== data.habits[i] && save(db.put('habits', h)))
     },
 
     resetStats: async () => {

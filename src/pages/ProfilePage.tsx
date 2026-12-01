@@ -5,7 +5,7 @@ import { exportData } from '../services/export'
 import { useApp } from '../store/AppStore'
 import { CATEGORIES } from '../store/defaults'
 import type { Habit, HabitCategory, Theme } from '../types'
-import { fmtDuration, sleepMinutes } from '../utils/date'
+import { fmtDuration, sinceWake, sleepMinutes } from '../utils/date'
 
 /** number input that only commits valid values within [min, max] */
 function NumInput({ value, min, max, onCommit, label }: { value: number; min: number; max: number; onCommit: (n: number) => void; label: string }) {
@@ -132,7 +132,7 @@ export function ProfilePage() {
 
       <SectionTitle>Расписание</SectionTitle>
       {CATEGORIES.map((c) => {
-        const list = data.habits.filter((h) => h.category === c.id).sort((a, b) => a.scheduledTime.localeCompare(b.scheduledTime))
+        const list = data.habits.filter((h) => h.category === c.id).sort((a, b) => sinceWake(a.scheduledTime, data.settings.wakeTime) - sinceWake(b.scheduledTime, data.settings.wakeTime))
         return list.length ? (
           <Card key={c.id} className="pb-1">
             <div className="text-sm font-semibold text-sub">{c.label}</div>

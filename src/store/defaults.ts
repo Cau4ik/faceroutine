@@ -5,8 +5,8 @@ export const DEFAULT_SETTINGS: UserSettings = {
   height: 180,
   weight: 60,
   waterGoal: 2000,
-  bedtime: '23:00',
-  wakeTime: '07:00',
+  bedtime: '02:00',
+  wakeTime: '10:30',
   theme: 'system',
   notificationsEnabled: false,
 }
@@ -21,18 +21,18 @@ const h = (id: string, title: string, category: Habit['category'], scheduledTime
 })
 
 export const DEFAULT_HABITS: Habit[] = [
-  h('m1', 'Умывание', 'morning', '07:10', 2),
-  h('m2', 'Тоник', 'morning', '07:15', 1),
-  h('m3', 'Сыворотка', 'morning', '07:17', 1),
-  h('m4', 'Увлажняющий крем', 'morning', '07:20', 1),
-  h('m5', 'SPF-защита', 'morning', '07:25', 1),
-  h('d1', 'Прогулка / активность', 'day', '13:00', 30),
-  h('d2', 'Обновить SPF', 'day', '14:00', 1),
-  h('d3', 'Массаж лица', 'day', '18:00', 5),
-  h('e1', 'Демакияж', 'evening', '21:30', 2),
-  h('e2', 'Очищение', 'evening', '21:35', 2),
-  h('e3', 'Ночной крем', 'evening', '21:40', 1),
-  h('s1', 'Без телефона перед сном', 'sleep', '22:30', 0),
+  h('m1', 'Умывание', 'morning', '10:40', 2),
+  h('m2', 'Тоник', 'morning', '10:45', 1),
+  h('m3', 'Сыворотка', 'morning', '10:47', 1),
+  h('m4', 'Увлажняющий крем', 'morning', '10:50', 1),
+  h('m5', 'SPF-защита', 'morning', '10:55', 1),
+  h('d1', 'Прогулка / активность', 'day', '16:00', 30),
+  h('d2', 'Обновить SPF', 'day', '17:00', 1),
+  h('d3', 'Массаж лица', 'day', '21:00', 5),
+  h('e1', 'Демакияж', 'evening', '00:30', 2),
+  h('e2', 'Очищение', 'evening', '00:35', 2),
+  h('e3', 'Ночной крем', 'evening', '00:40', 1),
+  h('s1', 'Без телефона перед сном', 'sleep', '01:30', 0),
 ]
 
 export const CATEGORIES: { id: Habit['category']; label: string }[] = [

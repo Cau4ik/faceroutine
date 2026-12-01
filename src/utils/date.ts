@@ -26,6 +26,15 @@ export const toMinutes = (hhmm: string) => {
 export const sleepMinutes = (bedtime: string, wakeTime: string) =>
   (toMinutes(wakeTime) - toMinutes(bedtime) + 1440) % 1440
 
+/** move HH:MM by delta minutes, wrapping around midnight */
+export const shiftTime = (hhmm: string, delta: number) => {
+  const m = (((toMinutes(hhmm) + delta) % 1440) + 1440) % 1440
+  return `${pad(Math.floor(m / 60))}:${pad(m % 60)}`
+}
+
+/** minutes since wake-up: orders the day as lived (00:30 after 23:00 for a night owl) */
+export const sinceWake = (hhmm: string, wakeTime: string) => (toMinutes(hhmm) - toMinutes(wakeTime) + 1440) % 1440
+
 export const fmtDuration = (min: number) => {
   const h = Math.floor(min / 60)
   const m = Math.round(min % 60)

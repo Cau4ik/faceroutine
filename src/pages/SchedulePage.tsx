@@ -6,7 +6,7 @@ import { SleepSheet } from '../features/sleep/SleepSheet'
 import { TimerCard } from '../features/timer/TimerCard'
 import { useApp } from '../store/AppStore'
 import { CATEGORIES } from '../store/defaults'
-import { fmtDuration } from '../utils/date'
+import { fmtDuration, sinceWake } from '../utils/date'
 
 const ICONS = { morning: Sun, day: Activity, evening: Moon, sleep: BedDouble }
 const COLORS = { morning: 'text-orange-400', day: 'text-ok', evening: 'text-accent', sleep: 'text-violet' }
@@ -22,7 +22,7 @@ export function SchedulePage() {
       <TimerCard />
       {CATEGORIES.map(({ id, label }) => {
         const Icon = ICONS[id]
-        const list = data.habits.filter((h) => h.enabled && h.category === id).sort((a, b) => a.scheduledTime.localeCompare(b.scheduledTime))
+        const list = data.habits.filter((h) => h.enabled && h.category === id).sort((a, b) => sinceWake(a.scheduledTime, data.settings.wakeTime) - sinceWake(b.scheduledTime, data.settings.wakeTime))
         return (
           <Card key={id} className="pb-1">
             <div className="flex items-center gap-2 font-semibold">
