@@ -3,7 +3,8 @@ import { dayKey } from '../utils/date'
 
 export async function exportData(data: AppData) {
   const name = `faceroutine-${dayKey()}.json`
-  const file = new File([JSON.stringify({ app: 'FaceRoutine', version: 1, exportedAt: new Date().toISOString(), ...data }, null, 2)], name, {
+  const { photos: _photos, ...rest } = data // photos are image files, not JSON; they stay in the app
+  const file = new File([JSON.stringify({ app: 'FaceRoutine', version: 1, exportedAt: new Date().toISOString(), ...rest }, null, 2)], name, {
     type: 'application/json',
   })
   // iOS standalone PWAs can't download blobs reliably; the share sheet lets you save to Files

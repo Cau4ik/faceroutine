@@ -1,6 +1,7 @@
 import { CheckCircle2, Droplet, Moon, Target } from 'lucide-react'
 import { useState } from 'react'
 import { BarsChart } from '../components/BarsChart'
+import { PhotoGallery } from '../features/photos/Photos'
 import { Card, PageHeader, SectionTitle, Segmented } from '../components/ui'
 import { useApp } from '../store/AppStore'
 import { fmtDuration, lastDays, parseDay } from '../utils/date'
@@ -62,6 +63,9 @@ export function StatsPage() {
       <Card>
         <BarsChart color="var(--color-violet)" data={days.map((d) => ({ label: label(d.date), value: d.sleep == null ? 0 : Math.round(d.sleep / 6) / 10 }))} unit=" ч" />
       </Card>
+
+      <SectionTitle>Фото прогресса</SectionTitle>
+      <PhotoGallery />
 
       <SectionTitle>История по дням</SectionTitle>
       <Card className="py-1">

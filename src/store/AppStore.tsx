@@ -1,28 +1,37 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { db, type StoreName } from '../database/db'
 import { useToday } from '../hooks/useToday'
-import type { AppData, Habit, HabitCompletion, SleepEntry, UserSettings, WaterEntry } from '../types'
+import type { AppData, Habit, HabitCompletion, Photo, SleepEntry, UserSettings, WaterEntry } from '../types'
 import { dayKey, shiftTime, sleepMinutes, toMinutes } from '../utils/date'
-import { DEFAULT_HABITS, DEFAULT_SETTINGS } from './defaults'
+import { resizeImage } from '../utils/image'
+import { DEFAULT_HABITS, DEFAULT_SETTINGS, PHOTO_HABIT_ID, ROUTINE_VERSION } from './defaults'
+import { migrateRoutine } from './migrate'
 
 const uid = () => crypto.randomUUID()
 const save = (p: Promise<unknown>) => p.catch((e) => alert('Не удалось сохранить данные: ' + e))
 
 async function load(): Promise<AppData> {
-  const [settings, water, sleep, habits, completions] = await Promise.all([
+  const [settings, water, sleep, habits, completions, photos] = await Promise.all([
     db.getAll<UserSettings>('settings'),
     db.getAll<WaterEntry>('water'),
     db.getAll<SleepEntry>('sleep'),
     db.getAll<Habit>('habits'),
     db.getAll<HabitCompletion>('completions'),
+    db.getAll<Photo>('photos'),
   ])
   if (!settings[0]) {
     // first launch: seed settings and the default routine
     await db.put('settings', DEFAULT_SETTINGS)
     await Promise.all(DEFAULT_HABITS.map((h) => db.put('habits', h)))
-    return { settings: DEFAULT_SETTINGS, water, sleep, habits: DEFAULT_HABITS, completions }
+    return { settings: DEFAULT_SETTINGS, water, sleep, habits: DEFAULT_HABITS, completions, photos }
   }
-  return { settings: { ...DEFAULT_SETTINGS, ...settings[0] }, water, sleep, habits, completions }
+  const s = { ...DEFAULT_SETTINGS, ...settings[0] }
+  // check the stored value, not the merged one: DEFAULT_SETTINGS already carries the new version
+  const m = migrateRoutine(habits, settings[0].routineVersion, s)
+  if (!m) return { settings: s, water, sleep, habits, completions, photos }
+  s.routineVersion = ROUTINE_VERSION
+  await Promise.all([...m.removed.map((id) => db.remove('habits', id)), ...m.habits.map((h) => db.put('habits', h)), db.put('settings', s)])
+  return { settings: s, water, sleep, habits: m.habits, completions, photos }
 }
 
 function useAppState() {
@@ -35,7 +44,7 @@ function useAppState() {
     navigator.storage?.persist?.() // ask the browser not to evict IndexedDB
   }, [])
 
-  type ListKey = 'water' | 'sleep' | 'habits' | 'completions'
+  type ListKey = 'water' | 'sleep' | 'habits' | 'completions' | 'photos'
   const upsert = <K extends ListKey>(key: K, item: AppData[K][number]) => {
     setData((d) => d && { ...d, [key]: [...(d[key] as { id: string }[]).filter((x) => x.id !== item.id), item] })
     save(db.put(key as StoreName, item))
@@ -82,6 +91,18 @@ function useAppState() {
       save(db.put('settings', settings))
       habits.forEach((h, i) => h !== data.habits[i] && save(db.put('habits', h)))
     },
+
+    /** today's photo (retaking replaces it); also ticks the "Фото прогресса" task */
+    addPhoto: async (file: File) => {
+      const date = dayKey()
+      const [image, thumb] = await Promise.all([resizeImage(file, 1280), resizeImage(file, 320)])
+      const id = data?.photos.find((p) => p.date === date)?.id ?? uid()
+      upsert('photos', { id, date, takenAt: Date.now(), image, thumb })
+      const habit = data?.habits.find((h) => h.id === PHOTO_HABIT_ID)
+      if (habit && !data?.completions.some((c) => c.habitId === habit.id && c.date === date))
+        upsert('completions', { id: uid(), habitId: habit.id, date, completedAt: Date.now() })
+    },
+    removePhoto: (id: string) => remove('photos', id),
 
     resetStats: async () => {
       setData((d) => d && { ...d, water: [], sleep: [], completions: [] })

@@ -4,6 +4,7 @@ import { HabitRow } from '../components/HabitRow'
 import { Ring } from '../components/Ring'
 import { Card, SectionTitle } from '../components/ui'
 import { SleepSheet } from '../features/sleep/SleepSheet'
+import { PhotoCard } from '../features/photos/Photos'
 import { TimerCard } from '../features/timer/TimerCard'
 import { useTimer } from '../features/timer/TimerContext'
 import { useApp } from '../store/AppStore'
@@ -110,6 +111,8 @@ export function HomePage({ go }: { go: (t: Tab) => void }) {
           </button>
         ))}
       </div>
+
+      <PhotoCard />
 
       {timer && <TimerCard />}
 

@@ -1,11 +1,11 @@
 const DB_NAME = 'faceroutine'
-export const STORES = ['water', 'sleep', 'habits', 'completions', 'settings'] as const
+export const STORES = ['water', 'sleep', 'habits', 'completions', 'settings', 'photos'] as const
 export type StoreName = (typeof STORES)[number]
 
 let dbp: Promise<IDBDatabase> | undefined
 function open() {
   return (dbp ??= new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, 1)
+    const req = indexedDB.open(DB_NAME, 2) // v2: photos store (upgrade only adds missing stores)
     req.onupgradeneeded = () => {
       for (const s of STORES)
         if (!req.result.objectStoreNames.contains(s)) req.result.createObjectStore(s, { keyPath: 'id' })

@@ -16,7 +16,12 @@ export interface UserSettings {
   wakeTime: string
   theme: Theme
   notificationsEnabled: boolean
+  /** which default routine this install has; missing = the first one */
+  routineVersion?: number
 }
+
+/** one progress photo per day; thumb is a small copy for the gallery grid */
+export interface Photo { id: string; date: string; takenAt: number; image: Blob; thumb: Blob }
 
 export interface AppData {
   settings: UserSettings
@@ -24,4 +29,5 @@ export interface AppData {
   sleep: SleepEntry[]
   habits: Habit[]
   completions: HabitCompletion[]
+  photos: Photo[]
 }

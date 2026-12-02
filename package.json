@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "node --experimental-strip-types src/utils/date.test.ts"
+    "test": "node --experimental-strip-types src/utils/date.test.ts && node --experimental-strip-types src/store/migrate.test.ts"
   },
   "dependencies": {
     "framer-motion": "^14.14.0",
